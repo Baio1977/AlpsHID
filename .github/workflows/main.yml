@@ -6,14 +6,17 @@ on:
   workflow_dispatch:
   release:
     types: [published]
-
+    
+permissions:
+  contents: read
+  
 env:
   PROJECT_TYPE: KEXT
 
 jobs:
   build:
     name: Build
-    runs-on: macos-15
+    runs-on: macos-latest
     env:
       JOB_TYPE: BUILD
     steps:
