@@ -1,3 +1,5 @@
+[![CI](https://github.com/Baio1977/AlpsHID/actions/workflows/main.yml/badge.svg)](https://github.com/Baio1977/AlpsHID/actions/workflows/main.yml)
+
 # AlpsHID
 
 This is a satellite kext which uses VoodooInput (and VoodooI2C / VoodooI2CHID for I2C-attached devices) to bring native multitouch to the Alps touchpad using the HID protocol.
