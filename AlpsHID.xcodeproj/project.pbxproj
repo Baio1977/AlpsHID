@@ -157,6 +157,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = x86_64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -206,7 +207,10 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				"HEADER_SEARCH_PATHS[arch=*]" = (
-					"$(PROJECT_DIR)/MacKernelSDK/Headers\n$(PROJECT_DIR)/VoodooInput/$(CONFIGURATION)/VoodooInput.kext/Contents/Resources\n$(PROJECT_DIR)/VoodooInput/VoodooInput",
+					"$(PROJECT_DIR)/MacKernelSDK/Headers",
+					"$(PROJECT_DIR)/VoodooInput/$(CONFIGURATION)/VoodooInput.kext/Contents/Resources",
+					"$(PROJECT_DIR)/VoodooInput/VoodooInput",
+					"$(PROJECT_DIR)/VoodooInput/VoodooInput/VoodooInput",
 				);
 				KERNEL_EXTENSION_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
 				KERNEL_FRAMEWORK_HEADERS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
@@ -223,6 +227,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = x86_64;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -266,7 +271,10 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				"HEADER_SEARCH_PATHS[arch=*]" = (
-					"$(PROJECT_DIR)/MacKernelSDK/Headers\n$(PROJECT_DIR)/VoodooInput/$(CONFIGURATION)/VoodooInput.kext/Contents/Resources\n$(PROJECT_DIR)/VoodooInput/VoodooInput",
+					"$(PROJECT_DIR)/MacKernelSDK/Headers",
+					"$(PROJECT_DIR)/VoodooInput/$(CONFIGURATION)/VoodooInput.kext/Contents/Resources",
+					"$(PROJECT_DIR)/VoodooInput/VoodooInput",
+					"$(PROJECT_DIR)/VoodooInput/VoodooInput/VoodooInput",
 				);
 				KERNEL_EXTENSION_HEADER_SEARCH_PATHS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
 				KERNEL_FRAMEWORK_HEADERS = "$(PROJECT_DIR)/MacKernelSDK/Headers";
@@ -281,6 +289,7 @@
 		4E1E997F2711E13D00B13FDC /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARCHS = x86_64;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1.3;
@@ -304,6 +313,7 @@
 		4E1E99802711E13D00B13FDC /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ARCHS = x86_64;
 				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1.3;
@@ -312,6 +322,7 @@
 				MARKETING_VERSION = 1.3;
 				MODULE_NAME = com.blankmac.AlpsHID;
 				MODULE_VERSION = 1.3;
+				ONLY_ACTIVE_ARCH = NO;
 				PRODUCT_BUNDLE_IDENTIFIER = com.blankmac.AlpsHID;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				RUN_CLANG_STATIC_ANALYZER = YES;
