@@ -1,7 +1,15 @@
 # AlpsHID
 
-This is a satellite kext which uses VoodooI2C's multitouch engine to bring native multitouch to the Alps touchpad using the HID protocol.
-Trackpoint(StickPointer) is supported aswell, including the buttons. 
+This is a satellite kext which uses VoodooInput (and VoodooI2C / VoodooI2CHID for I2C-attached devices) to bring native multitouch to the Alps touchpad using the HID protocol.
+Trackpoint(StickPointer) is supported aswell, including the buttons and native middle-button scrolling.
+
+> **Technical Documentation:** For a detailed breakdown of all code changes, architectural updates, and bug fixes introduced in this fork, see [`docs/AlpsHID_Code_Modernization_Guide.md`](docs/AlpsHID_Code_Modernization_Guide.md).
+
+# What's New in This Fork
+
+- **Modern VoodooInput (1.1.6+) Support:** Migrated StickPointer and button reporting to `TrackpointReport` (`kIOMessageVoodooTrackpointMessage`), added dynamic Trackpoint configuration via `Info.plist` (`VoodooInput Trackpoint`), and enabled native palm rejection (`kMT2FingerTypePalm`) for T4 touchpads.
+- **Modern VoodooI2C / VoodooI2CHID Alignment:** Removed strict `com.alexandred.VoodooI2C` dependency from `OSBundleLibraries`, migrated lifecycle teardown to `willTerminate()`, scoped `"VoodooI2CServices Supported"` to non-USB transports on `hid_interface`, and added keyboard touchpad-toggle (`Fn` key) message support.
+- **Stability & Build Modernization:** Fixed register initialization error checks in `u1_device_init()`, guarded `command_gate` cleanup in `handleStop()`, and updated the build system/CI to bootstrap the latest `MacKernelSDK` and official `VoodooInput` releases.
 
 # Installation Considerations
 
