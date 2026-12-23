@@ -7,8 +7,12 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: write
+
 env:
   PROJECT_TYPE: KEXT
+  BUILD_MODE: prebuilt
 
 jobs:
   build:
@@ -29,20 +33,25 @@ jobs:
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
 
-      - run: xcodebuild -jobs 1 -target Package -configuration Debug -arch x86_64
-      - run: xcodebuild -jobs 1 -target Package -configuration Release -arch x86_64
+      - run: xcodebuild -jobs 1 -configuration Debug
+      - run: xcodebuild -jobs 1 -configuration Release
+
+      - name: Package Artifacts
+        run: |
+          mkdir -p Artifacts
+          cd build/Debug && zip -r ../../Artifacts/AlpsHID-Debug.zip AlpsHID.kext && cd ../..
+          cd build/Release && zip -r ../../Artifacts/AlpsHID-Release.zip AlpsHID.kext && cd ../..
 
       - name: Upload to Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Artifacts
-          path: build/*/*.zip
+          path: Artifacts/*.zip
       - name: Upload to Release
         if: github.event_name == 'release'
-        uses: svenstaro/upload-release-action@v2
+        uses: svenstaro/upload-release-action@v2.11.5
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/*/*.zip
+          file: Artifacts/*.zip
           tag: ${{ github.ref }}
           file_glob: true
-
