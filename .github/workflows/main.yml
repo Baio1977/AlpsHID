@@ -6,12 +6,13 @@ on:
   workflow_dispatch:
   release:
     types: [published]
-    
+
 permissions:
-  contents: read
-  
+  contents: write
+
 env:
   PROJECT_TYPE: KEXT
+  BUILD_MODE: prebuilt
 
 jobs:
   build:
@@ -46,7 +47,7 @@ jobs:
         with:
           name: Artifacts
           path: Artifacts/*.zip
-          
+
       - name: Upload to Release
         if: github.event_name == 'release'
         uses: svenstaro/upload-release-action@2.11.5
