@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    env:
+      PROJECT_TYPE: "KEXT"
+      JOB_TYPE: "BUILD"
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: recursive
+
+      - name: Checkout MacKernelSDK
+        uses: actions/checkout@v4
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+
+      - name: Build AlpsHID (${{ matrix.configuration }})
+        run: |
+          xcodebuild -project AlpsHID.xcodeproj \
+            -scheme AlpsHID \
+            -configuration ${{ matrix.configuration }} \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            ARCHS=x86_64 \
+            ONLY_ACTIVE_ARCH=NO
+
+      - name: Package kext
+        run: |
+          cd build/Build/Products/${{ matrix.configuration }}
+          zip -r AlpsHID-${{ matrix.configuration }}.zip AlpsHID.kext
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: AlpsHID-${{ matrix.configuration }}
+          path: build/Build/Products/${{ matrix.configuration }}/AlpsHID-${{ matrix.configuration }}.zip
