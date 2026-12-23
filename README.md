@@ -3,7 +3,7 @@
 This is a satellite kext which uses VoodooInput (and VoodooI2C / VoodooI2CHID for I2C-attached devices) to bring native multitouch to the Alps touchpad using the HID protocol.
 Trackpoint(StickPointer) is supported aswell, including the buttons and native middle-button scrolling.
 
-> **Technical Documentation:** For a detailed breakdown of all code changes, architectural updates, and bug fixes introduced in this fork, see [`docs/AlpsHID_Code_Modernization_Guide.md`](docs/AlpsHID_Code_Modernization_Guide.md).
+> **Technical Documentation:** For a detailed breakdown of all code changes, architectural updates, and bug fixes introduced in this fork, see [`Docs/AlpsHID_Code_Modernization_Guide.md`](Docs/AlpsHID_Code_Modernization_Guide.md).
 
 # What's New in This Fork
 
