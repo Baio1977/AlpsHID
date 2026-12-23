@@ -21,8 +21,8 @@ jobs:
     env:
       JOB_TYPE: BUILD
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           repository: acidanthera/MacKernelSDK
           path: MacKernelSDK
@@ -43,7 +43,7 @@ jobs:
           cd build/Release && zip -r ../../Artifacts/AlpsHID-Release.zip AlpsHID.kext && cd ../..
 
       - name: Upload to Artifacts
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: Artifacts
           path: Artifacts/*.zip
