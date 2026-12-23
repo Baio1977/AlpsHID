@@ -11,7 +11,7 @@ for the alps t4 touchpad (https://github.com/torvalds/linux/blob/master/drivers/
 
 #define _IOKIT_HID_IOHIDEVENTDRIVER_H
 
-
+#include <IOKit/usb/USBSpec.h>
 #include <IOKit/IOLib.h>
 #include <IOKit/IOKitKeys.h>
 #include <IOKit/IOService.h>
@@ -29,9 +29,8 @@ for the alps t4 touchpad (https://github.com/torvalds/linux/blob/master/drivers/
 #include <IOKit/hid/IOHIDUsageTables.h>
 #include <IOKit/hid/IOHIDDevice.h>
 
-#include "../VoodooInput/VoodooInput/VoodooInputMultitouch/VoodooInputTransducer.h"
-#include "../VoodooInput/VoodooInput/VoodooInputMultitouch/VoodooInputMessages.h"
-#include "../VoodooInput/VoodooInput/Trackpoint/TrackpointDevice.hpp"
+#include <VoodooInputMultitouch/VoodooInputTransducer.h>
+#include <VoodooInputMultitouch/VoodooInputMessages.h>
 
 #include "helpers.hpp"
 
@@ -194,7 +193,7 @@ public:
     void handleClose(IOService *forClient, IOOptionBits options) override;
     
     virtual IOReturn message(UInt32 type, IOService* provider, void* argument) override;
-    bool didTerminate(IOService* provider, IOOptionBits options, bool* defer) override;
+    bool willTerminate(IOService* provider, IOOptionBits options) override;
 
     IOReturn setPowerState(unsigned long whichState, IOService* whatDevice) override;
     
@@ -214,18 +213,20 @@ protected:
     IOHIDInterface* hid_interface;
     
 private:
-    void t4_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report, IOHIDReportType report_type, UInt32 report_id);
-    void u1_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report, IOHIDReportType report_type, UInt32 report_id);
+    void t4_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report,
+                      IOHIDReportType report_type, UInt32 report_id);
+    void u1_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report,
+                      IOHIDReportType report_type, UInt32 report_id);
     bool ready;
+    bool ignore_all;
     uint64_t max_after_typing;
     uint64_t key_time;
     bool awake;
     dev_num dev_type;
     IOWorkLoop* work_loop;
     IOCommandGate* command_gate;
-    
     VoodooInputEvent inputMessage;
-    RelativePointerEvent spInputMessage;
+    TrackpointReport spInputMessage;
     IOService* voodooInputInstance;
     
     UInt16 t4_calc_check_sum(UInt8 *buffer, unsigned long offset, unsigned long length);

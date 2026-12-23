@@ -111,17 +111,16 @@ bool AlpsHIDEventDriver::start(IOService* provider) {
     work_loop->addEventSource(command_gate);
     
     max_after_typing = 500000000;
-    key_time = 0;
-    
-    // Read QuietTimeAfterTyping configuration value (if available)
-    OSNumber* quietTimeAfterTyping = OSDynamicCast(OSNumber, getProperty("QuietTimeAfterTyping"));
-    
-    if (quietTimeAfterTyping != NULL)
-        max_after_typing = quietTimeAfterTyping->unsigned64BitValue() * 1000000;
-    
-    setProperty("VoodooI2CServices Supported", kOSBooleanTrue);
-    
-    return true;
+     key_time = 0;
+     ignore_all = false;
+     
+     // Read QuietTimeAfterTyping configuration value (if available)
+     OSNumber* quietTimeAfterTyping = OSDynamicCast(OSNumber, getProperty("QuietTimeAfterTyping"));
+     
+     if (quietTimeAfterTyping != NULL)
+         max_after_typing = quietTimeAfterTyping->unsigned64BitValue() * 1000000;
+     
+     return true;
 }
 
 bool AlpsHIDEventDriver::handleStart(IOService* provider) {
@@ -164,6 +163,10 @@ bool AlpsHIDEventDriver::handleStart(IOService* provider) {
         }
      }
     
+    OSString* transport = hid_interface->getTransport();
+    if (transport && strncmp(transport->getCStringNoCopy(), kIOHIDTransportUSBValue, sizeof(kIOHIDTransportUSBValue)) != 0) {
+        hid_interface->setProperty("VoodooI2CServices Supported", kOSBooleanTrue);
+    }
     
     if (!hid_interface->open(this, 0, OSMemberFunctionCast(IOHIDInterface::InterruptReportAction, this, &AlpsHIDEventDriver::handleInterruptReport), NULL))
         return false;
@@ -258,8 +261,10 @@ IOReturn AlpsHIDEventDriver::publishMultitouchInterface() {
 }
 
 void AlpsHIDEventDriver::handleStop(IOService* provider) {
-    work_loop->removeEventSource(command_gate);
-    OSSafeReleaseNULL(command_gate);
+    if (command_gate) {
+        work_loop->removeEventSource(command_gate);
+        OSSafeReleaseNULL(command_gate);
+    }
     OSSafeReleaseNULL(work_loop);
 
     PMstop();
@@ -270,6 +275,20 @@ IOReturn AlpsHIDEventDriver::message(UInt32 type, IOService* provider, void* arg
 {
     switch (type)
     {
+        case kKeyboardGetTouchStatus:
+        {
+            bool* pResult = (bool*)argument;
+            *pResult = !ignore_all;
+            break;
+        }
+        case kKeyboardSetTouchStatus:
+        {
+            bool enable = *((bool*)argument);
+            if (enable == ignore_all) {
+                ignore_all = !enable;
+            }
+            break;
+        }
         case kKeyboardKeyPressTime:
         {
             //  Remember last time key was pressed
@@ -294,16 +313,19 @@ bool AlpsHIDEventDriver::init(OSDictionary *properties) {
     return true;
 }
 
-
-bool AlpsHIDEventDriver::didTerminate(IOService* provider, IOOptionBits options, bool* defer) {
-    if (hid_interface)
+bool AlpsHIDEventDriver::willTerminate(IOService* provider, IOOptionBits options) {
+    if (hid_interface) {
         hid_interface->close(this);
-    hid_interface = NULL;
+        hid_interface = NULL;
+    }
+    OSSafeReleaseNULL(voodooInputInstance);
     
-    return super::didTerminate(provider, options, defer);
+    return super::willTerminate(provider, options);
 }
 
 void AlpsHIDEventDriver::t4_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report, IOHIDReportType report_type, UInt32 report_id) {
+    if (ignore_all)
+        return;
     
     uint64_t now_abs;
     clock_get_uptime(&now_abs);
@@ -340,11 +362,11 @@ void AlpsHIDEventDriver::t4_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor
         x = reportData.contact[i].x_hi << 8 | reportData.contact[i].x_lo;
         y = reportData.contact[i].y_hi << 8 | reportData.contact[i].y_lo;
         y = 3060 - y + 255;
-        bool contactValid= (reportData.contact[i].palm < 0x80 &&
-                            reportData.contact[i].palm > 0) * 62;
-        //When palm is detected just dont send anything
-        if(reportData.contact[i].palm & 0x80){
-            return;
+        bool isPalm = (reportData.contact[i].palm & 0x80) != 0;
+        bool contactValid = (reportData.contact[i].palm > 0);
+        // Mark palm contact for native VoodooInput palm rejection
+        if (isPalm) {
+            transducer->fingerType = kMT2FingerTypePalm;
         }
         transducer->isValid = contactValid;
         transducer->timestamp = timestamp;
@@ -393,6 +415,8 @@ void AlpsHIDEventDriver::t4_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor
 }
 
 void AlpsHIDEventDriver::u1_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor *report, IOHIDReportType report_type, UInt32 report_id) {
+    if (ignore_all)
+        return;
     
     uint64_t now_abs;
     clock_get_uptime(&now_abs);
@@ -462,7 +486,7 @@ void AlpsHIDEventDriver::u1_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor
         spInputMessage.dx = 0;
         spInputMessage.dy = 0;
         spInputMessage.buttons = reportData.buttons & 0x07;
-        spInputMessage.timestamp=timestamp;
+        spInputMessage.timestamp = timestamp;
         inputMessage.contact_count = contactCount;
         inputMessage.timestamp = timestamp;
         
@@ -480,23 +504,22 @@ void AlpsHIDEventDriver::u1_raw_event(AbsoluteTime timestamp, IOMemoryDescriptor
             inputMessage.transducers[thumb_index].fingerType = kMT2FingerTypeThumb;
         }
         
-        
         super::messageClient(kIOMessageVoodooInputMessage, voodooInputInstance, &inputMessage, sizeof(VoodooInputEvent));
-        super::messageClient(kIOMessageVoodooTrackpointRelativePointer,voodooInputInstance,&spInputMessage, sizeof(RelativePointerEvent));
+        super::messageClient(kIOMessageVoodooTrackpointMessage, voodooInputInstance, &spInputMessage, sizeof(TrackpointReport));
         return;
     }
     
-    if(report_id== U1_SP_ABSOLUTE_REPORT_ID){
+    if (report_id == U1_SP_ABSOLUTE_REPORT_ID) {
         u1_sp_input_report reportData;
         report->readBytes(0, &reportData, report->getLength());
 #if DEBUG
         IOLog("%s::%s Getting poked dx:%i, dy:%i \n", getName(), name, reportData.x, reportData.y);
 #endif
-        spInputMessage.dx = reportData.x/4;
-        spInputMessage.dy = reportData.y/4;
+        spInputMessage.dx = reportData.x;
+        spInputMessage.dy = reportData.y;
         spInputMessage.buttons = reportData.buttons & 0x07;
-        spInputMessage.timestamp=timestamp;
-        super::messageClient(kIOMessageVoodooTrackpointRelativePointer,voodooInputInstance,&spInputMessage, sizeof(RelativePointerEvent));
+        spInputMessage.timestamp = timestamp;
+        super::messageClient(kIOMessageVoodooTrackpointMessage, voodooInputInstance, &spInputMessage, sizeof(TrackpointReport));
         return;
     }
     return;
@@ -520,66 +543,66 @@ bool AlpsHIDEventDriver::u1_device_init() {
     }
     
     dev_ctrl &= ~U1_DISABLE_DEV;
-    dev_ctrl |= U1_TP_ABS_MODE;
-    
-    u1_read_write_register(ADDRESS_U1_DEV_CTRL_1, NULL, dev_ctrl, false);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not put device in absolute mode\n", getName(), name);
-        goto exit;
-    }
+        dev_ctrl |= U1_TP_ABS_MODE;
+        
+        ret = u1_read_write_register(ADDRESS_U1_DEV_CTRL_1, NULL, dev_ctrl, false);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not put device in absolute mode\n", getName(), name);
+            goto exit;
+        }
 
-    u1_read_write_register(ADDRESS_U1_NUM_SENS_X, &sen_line_num_x, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read sen_line_num_x\n", getName(), name);
-        goto exit;
-    }
-    
-    u1_read_write_register(ADDRESS_U1_NUM_SENS_Y, &sen_line_num_y, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read sen_line_num_y\n", getName(), name);
-        goto exit;
-    }
-    
-    u1_read_write_register(ADDRESS_U1_PITCH_SENS_X, &pitch_x, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read pitch_sens_x\n", getName(), name);
-        goto exit;
-    }
-    
-    u1_read_write_register(ADDRESS_U1_PITCH_SENS_Y, &pitch_y, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read pitch_sens_y\n", getName(), name);
-        goto exit;
-    }
-    
-    u1_read_write_register(ADDRESS_U1_RESO_DWN_ABS, &resolution, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read absolute mode resolution\n", getName(), name);
-        goto exit;
-    }
-    
-    pri_data.x_active_len_mm = (pitch_x * (sen_line_num_x - 1));
-    pri_data.y_active_len_mm = (pitch_y * (sen_line_num_y - 1));
-    
-    pri_data.x_max = (resolution << 2) * (sen_line_num_x - 1);
-    pri_data.x_min = 1;
-    pri_data.y_max = (resolution << 2) * (sen_line_num_y - 1);
-    pri_data.y_min = 1;
-    
-    u1_read_write_register(ADDRESS_U1_PAD_BTN, &tmp, 0, true);
-    if (ret != kIOReturnSuccess) {
-        IOLog("%s::%s Could not read button count\n", getName(), name);
-        goto exit;
-    }
+        ret = u1_read_write_register(ADDRESS_U1_NUM_SENS_X, &sen_line_num_x, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read sen_line_num_x\n", getName(), name);
+            goto exit;
+        }
+        
+        ret = u1_read_write_register(ADDRESS_U1_NUM_SENS_Y, &sen_line_num_y, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read sen_line_num_y\n", getName(), name);
+            goto exit;
+        }
+        
+        ret = u1_read_write_register(ADDRESS_U1_PITCH_SENS_X, &pitch_x, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read pitch_sens_x\n", getName(), name);
+            goto exit;
+        }
+        
+        ret = u1_read_write_register(ADDRESS_U1_PITCH_SENS_Y, &pitch_y, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read pitch_sens_y\n", getName(), name);
+            goto exit;
+        }
+        
+        ret = u1_read_write_register(ADDRESS_U1_RESO_DWN_ABS, &resolution, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read absolute mode resolution\n", getName(), name);
+            goto exit;
+        }
+        
+        pri_data.x_active_len_mm = (pitch_x * (sen_line_num_x - 1));
+        pri_data.y_active_len_mm = (pitch_y * (sen_line_num_y - 1));
+        
+        pri_data.x_max = (resolution << 2) * (sen_line_num_x - 1);
+        pri_data.x_min = 1;
+        pri_data.y_max = (resolution << 2) * (sen_line_num_y - 1);
+        pri_data.y_min = 1;
+        
+        ret = u1_read_write_register(ADDRESS_U1_PAD_BTN, &tmp, 0, true);
+        if (ret != kIOReturnSuccess) {
+            IOLog("%s::%s Could not read button count\n", getName(), name);
+            goto exit;
+        }
 
-    if ((tmp & 0x0F) == (tmp & 0xF0) >> 4) {
-        pri_data.btn_cnt = (tmp & 0x0F);
-    } else {
-        /* Button pad */
-        pri_data.btn_cnt = 1;
-    }
-    
-    u1_read_write_register(ADDRESS_U1_DEVICE_TYP, &tmp, 0, true);
+        if ((tmp & 0x0F) == (tmp & 0xF0) >> 4) {
+            pri_data.btn_cnt = (tmp & 0x0F);
+        } else {
+            /* Button pad */
+            pri_data.btn_cnt = 1;
+        }
+        
+        ret = u1_read_write_register(ADDRESS_U1_DEVICE_TYP, &tmp, 0, true);
     if (ret != kIOReturnSuccess) {
         IOLog("%s::%s Could not read button count\n", getName(), name);
         goto exit;

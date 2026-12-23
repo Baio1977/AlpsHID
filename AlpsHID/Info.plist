@@ -49,14 +49,35 @@
 			<integer>500</integer>
 			<key>RM,deliverNotifications</key>
 			<true/>
+			<key>VoodooInput Trackpoint</key>
+			<dict>
+				<key>Button Count</key>
+				<integer>3</integer>
+				<key>Deadzone</key>
+				<integer>1</integer>
+				<key>Mouse Divisor X</key>
+				<integer>4</integer>
+				<key>Mouse Divisor Y</key>
+				<integer>4</integer>
+				<key>Mouse Multiplier X</key>
+				<integer>1</integer>
+				<key>Mouse Multiplier Y</key>
+				<integer>1</integer>
+				<key>Scroll Divisor X</key>
+				<integer>4</integer>
+				<key>Scroll Divisor Y</key>
+				<integer>4</integer>
+				<key>Scroll Multiplier X</key>
+				<integer>1</integer>
+				<key>Scroll Multiplier Y</key>
+				<integer>1</integer>
+			</dict>
 		</dict>
 	</dict>
 	<key>NSHumanReadableCopyright</key>
 	<string>Copyright © 2019 blankmac. All rights reserved.</string>
 	<key>OSBundleLibraries</key>
 	<dict>
-		<key>com.alexandred.VoodooI2C</key>
-		<string>2.5.2</string>
 		<key>com.apple.iokit.IOHIDFamily</key>
 		<string>2.0</string>
 		<key>com.apple.kpi.iokit</key>
