@@ -15,8 +15,7 @@ Trackpoint(StickPointer) is supported aswell, including the buttons and native m
 
 # Installation Considerations
 
-Should work when injected via Clover or OC, but you do need VoodooI2C / VoodooI2CHID.
-Use the supplied VoodooI2CHID as it contains a fix not yet implemented in the main version.
+Inject via **OpenCore** or **Clover** alongside the latest official **VoodooInput.kext** (and **VoodooI2C.kext** + **VoodooI2CHID.kext** if your touchpad is connected over I2C).
 
 # Supported hardware
 
