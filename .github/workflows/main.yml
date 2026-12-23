@@ -2,20 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [ main ]
   pull_request:
-    branches: [ main ]
   workflow_dispatch:
   release:
     types: [published]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 env:
   PROJECT_TYPE: KEXT
-  BUILD_MODE: prebuilt
 
 jobs:
   build:
@@ -24,41 +17,27 @@ jobs:
     env:
       JOB_TYPE: BUILD
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Checkout MacKernelSDK
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
         with:
           repository: acidanthera/MacKernelSDK
           path: MacKernelSDK
-
       - name: CI Bootstrap
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
-
-      - name: VoodooInput Bootstrap (Latest Release)
+      - name: VoodooInput Bootstrap
         run: |
           src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
 
-      - name: Build Debug
-        run: xcodebuild -jobs 1 -configuration Debug
-
-      - name: Build Release
-        run: xcodebuild -jobs 1 -configuration Release
-
-      - name: Package Artifacts
-        run: |
-          mkdir -p artifacts
-          cd build/Debug && zip -r ../../artifacts/AlpsHID-Debug.zip AlpsHID.kext && cd ../..
-          cd build/Release && zip -r ../../artifacts/AlpsHID-Release.zip AlpsHID.kext && cd ../..
+      - run: xcodebuild -jobs 1 -configuration Debug
+      - run: xcodebuild -jobs 1 -configuration Release
 
       - name: Upload to Artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Artifacts
-          path: artifacts/*.zip
-
+          path: Artifacts/*.zip
+          
       - name: Upload to Release
         if: github.event_name == 'release'
         uses: svenstaro/upload-release-action@2.11.5
@@ -67,3 +46,24 @@ jobs:
           file: artifacts/*.zip
           tag: ${{ github.ref }}
           file_glob: true
+          
+  analyze-clang:
+    name: Analyze Clang
+    runs-on: macos-latest
+    env:
+      JOB_TYPE: ANALYZE
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+      - name: CI Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
+      - name: VoodooInput Bootstrap
+        run: |
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
+
+      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Debug CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]
+      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Release CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]
