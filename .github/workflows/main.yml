@@ -1,30 +1,31 @@
-name: CI
+ame: CI
 
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
+  release:
+    types: [published]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  PROJECT_TYPE: KEXT
+  BUILD_MODE: prebuilt
+
 jobs:
   build:
-    runs-on: macos-15
+    name: Build
+    runs-on: macos-latest
     env:
-      PROJECT_TYPE: "KEXT"
-      JOB_TYPE: "BUILD"
-    strategy:
-      matrix:
-        configuration: [Debug, Release]
-
+      JOB_TYPE: BUILD
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-        with:
-          submodules: recursive
+        uses: actions/checkout@v4
 
       - name: Checkout MacKernelSDK
         uses: actions/checkout@v4
@@ -32,24 +33,37 @@ jobs:
           repository: acidanthera/MacKernelSDK
           path: MacKernelSDK
 
-      - name: Build AlpsHID (${{ matrix.configuration }})
+      - name: CI Bootstrap
         run: |
-          xcodebuild -project AlpsHID.xcodeproj \
-            -scheme AlpsHID \
-            -configuration ${{ matrix.configuration }} \
-            -derivedDataPath build \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            ARCHS=x86_64 \
-            ONLY_ACTIVE_ARCH=NO
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/ocbuild/master/ci-bootstrap.sh) && eval "$src" || exit 1
 
-      - name: Package kext
+      - name: VoodooInput Bootstrap
         run: |
-          cd build/Build/Products/${{ matrix.configuration }}
-          zip -r AlpsHID-${{ matrix.configuration }}.zip AlpsHID.kext
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v7.0.2
+      - name: Build Debug
+        run: xcodebuild -jobs 1 -configuration Debug
+
+      - name: Build Release
+        run: xcodebuild -jobs 1 -configuration Release
+
+      - name: Package Artifacts
+        run: |
+          mkdir -p artifacts
+          cd build/Debug && zip -r ../../artifacts/AlpsHID-Debug.zip AlpsHID.kext && cd ../..
+          cd build/Release && zip -r ../../artifacts/AlpsHID-Release.zip AlpsHID.kext && cd ../..
+
+      - name: Upload to Artifacts
+        uses: actions/upload-artifact@v4
         with:
-          name: AlpsHID-${{ matrix.configuration }}
-          path: build/Build/Products/${{ matrix.configuration }}/AlpsHID-${{ matrix.configuration }}.zip
+          name: Artifacts
+          path: artifacts/*.zip
+
+      - name: Upload to Release
+        if: github.event_name == 'release'
+        uses: svenstaro/upload-release-action@2.11.5
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: artifacts/*.zip
+          tag: ${{ github.ref }}
+          file_glob: true
