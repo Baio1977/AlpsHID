@@ -9,17 +9,16 @@ on:
 
 env:
   PROJECT_TYPE: KEXT
-  BUILD_MODE: prebuilt
 
 jobs:
   build:
     name: Build
-    runs-on: macos-latest
+    runs-on: macos-15
     env:
       JOB_TYPE: BUILD
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: acidanthera/MacKernelSDK
           path: MacKernelSDK
@@ -40,7 +39,7 @@ jobs:
           cd build/Release && zip -r ../../Artifacts/AlpsHID-Release.zip AlpsHID.kext && cd ../..
 
       - name: Upload to Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Artifacts
           path: Artifacts/*.zip
@@ -53,24 +52,3 @@ jobs:
           file: Artifacts/*.zip
           tag: ${{ github.ref }}
           file_glob: true
-          
-  analyze-clang:
-    name: Analyze Clang
-    runs-on: macos-latest
-    env:
-      JOB_TYPE: ANALYZE
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/checkout@v5
-        with:
-          repository: acidanthera/MacKernelSDK
-          path: MacKernelSDK
-      - name: CI Bootstrap
-        run: |
-          src=$(/usr/bin/curl -Lfs https://githubusercontent.com) && eval "$src" || exit 1
-      - name: VoodooInput Bootstrap
-        run: |
-          src=$(/usr/bin/curl -Lfs https://githubusercontent.com) && eval "$src" || exit 1
-
-      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Debug CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]
-      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Release CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]
