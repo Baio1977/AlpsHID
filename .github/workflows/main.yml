@@ -69,9 +69,18 @@ jobs:
           VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
           N=$(gh release list --limit 200 --json tagName --jq '[.[].tagName | select(test("^pre-2\\.0\\.[0-9]+$"))] | length')
           TAG="pre-2.0.$((N + 1))"
+          {
+            echo "Automatic pre-release built from \`dev\` at ${GITHUB_SHA} (app version ${VERSION}). Not for production: test on hardware first."
+            echo ''
+            echo '<details>'
+            echo '<summary>Italiano</summary>'
+            echo ''
+            echo "Pre-release automatica compilata da \`dev\` al commit ${GITHUB_SHA} (versione app ${VERSION}). Non per uso quotidiano: prova prima su hardware."
+            echo ''
+            echo '</details>'
+          } > notes.md
           gh release create "$TAG" build/*/*/*.zip --target "$GITHUB_SHA" --prerelease \
-            --title "${TAG} (dev, app ${VERSION})" \
-            --notes "Automatic pre-release built from dev at ${GITHUB_SHA} (app version ${VERSION}). Not for production: test on hardware first."
+            --title "${TAG} (dev, app ${VERSION})" --notes-file notes.md
 
       # Release tag comes from the app version in the Xcode project (e.g. 2.1.0 -> V2.1.0)
       - name: Publish official release (main only)
@@ -81,11 +90,21 @@ jobs:
         run: |
           VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
           TAG="V${VERSION}"
+          {
+            echo "Official release ${TAG}. See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md) for the full list of changes."
+            echo ''
+            echo '<details>'
+            echo '<summary>Italiano</summary>'
+            echo ''
+            echo "Release ufficiale ${TAG}. L'elenco completo delle modifiche è in [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)."
+            echo ''
+            echo '</details>'
+          } > notes.md
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" build/*/*/*.zip --clobber
           else
             gh release create "$TAG" build/*/*/*.zip --target "$GITHUB_SHA" --latest \
-              --title "$TAG" --notes "Official release ${TAG}. See CHANGELOG.md."
+              --title "$TAG" --notes-file notes.md
           fi
 
   analyze-clang:
