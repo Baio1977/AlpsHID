@@ -20,12 +20,18 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>IOKitPersonalities</key>
 	<dict>
-		<key>AlpsHIDEventDriver</key>
+		<key>AlpsHIDEventDriverI2C</key>
 		<dict>
 			<key>CFBundleIdentifier</key>
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>DeviceUsagePairs</key>
 			<array>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>5</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
 				<dict>
 					<key>DeviceUsage</key>
 					<integer>2</integer>
@@ -42,21 +48,259 @@
 			<key>IOClass</key>
 			<string>AlpsHIDEventDriver</string>
 			<key>IOProbeScore</key>
-			<integer>400</integer>
+			<integer>1000</integer>
 			<key>IOProviderClass</key>
 			<string>IOHIDInterface</string>
 			<key>QuietTimeAfterTyping</key>
 			<integer>500</integer>
 			<key>RM,deliverNotifications</key>
 			<true/>
+			<key>Transport</key>
+			<string>I2C</string>
+			<key>VendorID</key>
+			<integer>1102</integer>
+			<key>VoodooInput Trackpoint</key>
+			<dict>
+				<key>Button Count</key>
+				<integer>3</integer>
+				<key>Deadzone</key>
+				<integer>1</integer>
+				<key>Mouse Divisor X</key>
+				<integer>4</integer>
+				<key>Mouse Divisor Y</key>
+				<integer>4</integer>
+				<key>Mouse Multiplier X</key>
+				<integer>1</integer>
+				<key>Mouse Multiplier Y</key>
+				<integer>1</integer>
+				<key>Scroll Divisor X</key>
+				<integer>4</integer>
+				<key>Scroll Divisor Y</key>
+				<integer>4</integer>
+				<key>Scroll Multiplier X</key>
+				<integer>1</integer>
+				<key>Scroll Multiplier Y</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+		<key>AlpsHIDEventDriverUSB</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>DeviceUsagePairs</key>
+			<array>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>5</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>4</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>2</integer>
+					<key>DeviceUsagePage</key>
+					<integer>1</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>2</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>1</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+			</array>
+			<key>IOClass</key>
+			<string>AlpsHIDEventDriver</string>
+			<key>IOProbeScore</key>
+			<integer>1000</integer>
+			<key>IOProviderClass</key>
+			<string>IOHIDInterface</string>
+			<key>QuietTimeAfterTyping</key>
+			<integer>500</integer>
+			<key>RM,deliverNotifications</key>
+			<true/>
+			<key>Transport</key>
+			<string>USB</string>
+			<key>VendorID</key>
+			<integer>1102</integer>
+			<key>VoodooInput Trackpoint</key>
+			<dict>
+				<key>Button Count</key>
+				<integer>3</integer>
+				<key>Deadzone</key>
+				<integer>1</integer>
+				<key>Mouse Divisor X</key>
+				<integer>4</integer>
+				<key>Mouse Divisor Y</key>
+				<integer>4</integer>
+				<key>Mouse Multiplier X</key>
+				<integer>1</integer>
+				<key>Mouse Multiplier Y</key>
+				<integer>1</integer>
+				<key>Scroll Divisor X</key>
+				<integer>4</integer>
+				<key>Scroll Divisor Y</key>
+				<integer>4</integer>
+				<key>Scroll Multiplier X</key>
+				<integer>1</integer>
+				<key>Scroll Multiplier Y</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+		<key>CirqueAlpsHIDEventDriverI2C</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>DeviceUsagePairs</key>
+			<array>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>5</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>2</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>1</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+			</array>
+			<key>IOClass</key>
+			<string>AlpsHIDEventDriver</string>
+			<key>IOProbeScore</key>
+			<integer>1000</integer>
+			<key>IOProviderClass</key>
+			<string>IOHIDInterface</string>
+			<key>QuietTimeAfterTyping</key>
+			<integer>500</integer>
+			<key>RM,deliverNotifications</key>
+			<true/>
+			<key>Transport</key>
+			<string>I2C</string>
+			<key>VendorID</key>
+			<integer>1160</integer>
+			<key>VoodooInput Trackpoint</key>
+			<dict>
+				<key>Button Count</key>
+				<integer>3</integer>
+				<key>Deadzone</key>
+				<integer>1</integer>
+				<key>Mouse Divisor X</key>
+				<integer>4</integer>
+				<key>Mouse Divisor Y</key>
+				<integer>4</integer>
+				<key>Mouse Multiplier X</key>
+				<integer>1</integer>
+				<key>Mouse Multiplier Y</key>
+				<integer>1</integer>
+				<key>Scroll Divisor X</key>
+				<integer>4</integer>
+				<key>Scroll Divisor Y</key>
+				<integer>4</integer>
+				<key>Scroll Multiplier X</key>
+				<integer>1</integer>
+				<key>Scroll Multiplier Y</key>
+				<integer>1</integer>
+			</dict>
+		</dict>
+		<key>CirqueAlpsHIDEventDriverUSB</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>DeviceUsagePairs</key>
+			<array>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>5</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>4</integer>
+					<key>DeviceUsagePage</key>
+					<integer>13</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>2</integer>
+					<key>DeviceUsagePage</key>
+					<integer>1</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>2</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+				<dict>
+					<key>DeviceUsage</key>
+					<integer>1</integer>
+					<key>DeviceUsagePage</key>
+					<integer>65281</integer>
+				</dict>
+			</array>
+			<key>IOClass</key>
+			<string>AlpsHIDEventDriver</string>
+			<key>IOProbeScore</key>
+			<integer>1000</integer>
+			<key>IOProviderClass</key>
+			<string>IOHIDInterface</string>
+			<key>QuietTimeAfterTyping</key>
+			<integer>500</integer>
+			<key>RM,deliverNotifications</key>
+			<true/>
+			<key>Transport</key>
+			<string>USB</string>
+			<key>VendorID</key>
+			<integer>1160</integer>
+			<key>VoodooInput Trackpoint</key>
+			<dict>
+				<key>Button Count</key>
+				<integer>3</integer>
+				<key>Deadzone</key>
+				<integer>1</integer>
+				<key>Mouse Divisor X</key>
+				<integer>4</integer>
+				<key>Mouse Divisor Y</key>
+				<integer>4</integer>
+				<key>Mouse Multiplier X</key>
+				<integer>1</integer>
+				<key>Mouse Multiplier Y</key>
+				<integer>1</integer>
+				<key>Scroll Divisor X</key>
+				<integer>4</integer>
+				<key>Scroll Divisor Y</key>
+				<integer>4</integer>
+				<key>Scroll Multiplier X</key>
+				<integer>1</integer>
+				<key>Scroll Multiplier Y</key>
+				<integer>1</integer>
+			</dict>
 		</dict>
 	</dict>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2019 blankmac. All rights reserved.</string>
+	<string>Copyright © 2019-2026 blankmac, Baio1977. All rights reserved.</string>
 	<key>OSBundleLibraries</key>
 	<dict>
-		<key>com.alexandred.VoodooI2C</key>
-		<string>2.5.2</string>
 		<key>com.apple.iokit.IOHIDFamily</key>
 		<string>2.0</string>
 		<key>com.apple.kpi.iokit</key>

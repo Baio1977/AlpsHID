@@ -11,6 +11,22 @@
 
 #include <IOKit/IOService.h>
 #include <IOKit/IOLib.h>
+#include <os/log.h>
+#include <pexpert/pexpert.h>
+
+extern bool alpsDebugEnabled;
+extern bool alpsVerboseEnabled;
+extern os_log_t alpsLogHandle;
+
+#define SYSLOG(str, ...) os_log(alpsLogHandle ? alpsLogHandle : OS_LOG_DEFAULT, "AlpsHID: " str "\n", ##__VA_ARGS__)
+
+#if DEBUG
+#define DBGLOG(str, ...) do { if (alpsDebugEnabled) os_log_info(alpsLogHandle ? alpsLogHandle : OS_LOG_DEFAULT, "AlpsHID: [DBG] " str "\n", ##__VA_ARGS__); } while (0)
+#define VLOG(str, ...) do { if (alpsDebugEnabled && alpsVerboseEnabled) os_log_info(alpsLogHandle ? alpsLogHandle : OS_LOG_DEFAULT, "AlpsHID: [VRB] " str "\n", ##__VA_ARGS__); } while (0)
+#else
+#define DBGLOG(str, ...) do { } while (0)
+#define VLOG(str, ...) do { } while (0)
+#endif
 
 #ifndef EXPORT
 #define EXPORT __attribute__((visibility("default")))

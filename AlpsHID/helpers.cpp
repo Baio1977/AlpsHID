@@ -9,9 +9,13 @@
 #include "helpers.hpp"
 
 const char* getMatchedName(IOService* provider) {
-    OSData *data;
-    data = OSDynamicCast(OSData, provider->getProperty("name"));
-    return (data ? (const char *)(data->getBytesNoCopy()) : "(null)");
+    if (!provider)
+        return "(null)";
+    OSData *data = OSDynamicCast(OSData, provider->getProperty("name"));
+    if (!data || data->getLength() == 0)
+        return "(null)";
+    const char* bytes = (const char*)(data->getBytesNoCopy());
+    return (bytes && bytes[data->getLength() - 1] == '\0') ? bytes : "(null)";
 }
 
 UInt16 abs(SInt16 x) {

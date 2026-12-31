@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+    paths:
+      - 'AlpsHID/**'
+      - 'AlpsHID.xcodeproj/**'
+      - '.github/workflows/**'
+  pull_request:
+    paths:
+      - 'AlpsHID/**'
+      - 'AlpsHID.xcodeproj/**'
+      - '.github/workflows/**'
+  workflow_dispatch:
+  release:
+    types: [published, prereleased]
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_TYPE: KEXT
+  BUILD_MODE: prebuilt
+
+jobs:
+  build:
+    name: Build
+    runs-on: macos-15-intel
+    permissions:
+      contents: write
+    env:
+      JOB_TYPE: BUILD
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+      - name: VoodooInput Bootstrap
+        run: |
+          rm -rf VoodooInput
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
+      - run: xcodebuild -jobs 1 -configuration Debug
+      - run: xcodebuild -jobs 1 -configuration Release
+
+      - name: Package Artifacts
+        run: |
+          mkdir -p build/Debug/Artifacts build/Release/Artifacts
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
+          cd build/Debug && zip -r Artifacts/AlpsHID-${VERSION}-DEBUG.zip AlpsHID.kext && cd ../..
+          cd build/Release && zip -r Artifacts/AlpsHID-${VERSION}-RELEASE.zip AlpsHID.kext && cd ../..
+      - name: Upload to Artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: Artifacts
+          path: build/*/*/*.zip
+          overwrite: true
+
+      - name: Update pre-release (dev only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
+          TAG="pre-${VERSION}"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" build/*/*/*.zip --target "$GITHUB_SHA" --prerelease \
+            --title "pre-${VERSION} (dev)" \
+            --notes "Automatic pre-release built from dev at ${GITHUB_SHA}. Not for production: test on hardware first."
+
+      - name: Upload to Release
+        if: github.event_name == 'release'
+        uses: svenstaro/upload-release-action@2.11.5
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: build/*/*/*.zip
+          tag: ${{ github.ref }}
+          file_glob: true
+          overwrite: true
+          prerelease: ${{ github.event.release.prerelease }}
+
+  analyze-clang:
+    name: Analyze Clang
+    runs-on: macos-15-intel
+    env:
+      JOB_TYPE: ANALYZE
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: acidanthera/MacKernelSDK
+          path: MacKernelSDK
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+      - name: VoodooInput Bootstrap
+        run: |
+          rm -rf VoodooInput
+          src=$(/usr/bin/curl -Lfs https://raw.githubusercontent.com/acidanthera/VoodooInput/master/VoodooInput/Scripts/bootstrap.sh) && eval "$src" || exit 1
+      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Debug CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]
+      - run: xcodebuild analyze -quiet -scheme AlpsHID -configuration Release CLANG_ANALYZER_OUTPUT=plist-html CLANG_ANALYZER_OUTPUT_DIR="$(pwd)/clang-analyze" && [ "$(find clang-analyze -name "*.html")" = "" ]

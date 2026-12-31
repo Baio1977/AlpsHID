@@ -17,6 +17,8 @@ DerivedData/
 *.perspectivev3
 !default.perspectivev3
 xcuserdata/
+# Xcode auto-generated shared scheme (CI uses the auto-created scheme)
+AlpsHID.xcodeproj/xcshareddata/
 
 ## Other
 *.moved-aside
@@ -26,8 +28,15 @@ xcuserdata/
 .DS_Store
 VoodooI2C\ Satellites/*
 Dependencies/VoodooInput/*
-docs/index.html
-docs/search.json
-docs/xml/*
+Docs/index.html
+Docs/search.json
+Docs/xml/*
 
 /MacKernelSDK
+/VoodooInput
+
+## Local artifacts
+*.kext
+*.zip
+clang-analyze/
+alps_debug/
