@@ -39,6 +39,24 @@ git clone https://github.com/acidanthera/MacKernelSDK.git
 xcodebuild -project AlpsHID.xcodeproj -scheme AlpsHID -configuration Release build
 ```
 
+## Lavoro su repository e CI (sviluppo 2.1.0)
+<details>
+<summary>Mostra i dettagli</summary>
+
+<br>
+
+Lavoro fatto sopra la release 2.0.0 (dettagli in [`CHANGELOG.md`](CHANGELOG.md)):
+
+- **Versioni:** release ufficiale `V2.0.0` pubblicata da `main`; `dev` punta a `2.1.0`. Le pre-release sono numerate `pre-2.0.1`, `pre-2.0.2`, ... fino alla release ufficiale `V2.1.0`.
+- **CI (`.github/workflows/main.yml`):**
+  - Compila solo se cambiano `AlpsHID/**` o `AlpsHID.xcodeproj/**`; documentazione, workflow e altre modifiche non fanno partire nessuna build.
+  - Push su `dev`: build Debug + Release, analyzer Clang, nuova pre-release `pre-2.0.N` con gli zip.
+  - Push su `main`: release ufficiale `V<versione>` con gli zip.
+- **VoodooInput:** rimosso il vecchio submodule; le build usano il VoodooInput ufficiale acidanthera scaricato con il suo `Scripts/bootstrap.sh`.
+- **Pulizia repository:** file utente di Xcode (`xcuserdata`) non più tracciati; `CHANGELOG.md`, i due README e `CONTRIBUTING.md` allineati al nuovo flusso.
+
+</details>
+
 ## Schema di lavoro
 `main` = stabile, riceve modifiche solo a test finiti. `dev` = sviluppo: il push su `dev` aggiorna la pre-release `pre-2.0.N`; dopo i test si fa il merge `dev` -> `main` e la release stabile `V<versione>` pubblicata dalla CI. Dettagli in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

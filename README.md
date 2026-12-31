@@ -183,6 +183,23 @@ This is audit item M-3 and lives in the polling logic, which was deliberately le
 </details>
 
 <details>
+<summary><strong>Repository &amp; CI work (2.1.0 development)</strong></summary>
+
+<br>
+
+Work done on top of the 2.0.0 release (details in [`CHANGELOG.md`](CHANGELOG.md)):
+
+- **Versioning:** official release `V2.0.0` published from `main`; `dev` now targets `2.1.0`. Pre-releases are numbered `pre-2.0.1`, `pre-2.0.2`, ... until the official `V2.1.0`.
+- **CI (`.github/workflows/main.yml`):**
+  - Builds only when `AlpsHID/**` or `AlpsHID.xcodeproj/**` change; docs, workflow and other changes never start a build.
+  - Push to `dev`: Debug + Release build, Clang analyzer, new pre-release `pre-2.0.N` with the zips.
+  - Push to `main`: official release `V<version>` with the zips.
+- **VoodooInput:** the old submodule was removed; builds use the official acidanthera VoodooInput downloaded by its `Scripts/bootstrap.sh`.
+- **Repository cleanup:** user-specific Xcode files (`xcuserdata`) untracked; `CHANGELOG.md`, both READMEs and `CONTRIBUTING.md` aligned with the new flow.
+
+</details>
+
+<details>
 <summary><strong>Release process</strong></summary>
 
 <br>
