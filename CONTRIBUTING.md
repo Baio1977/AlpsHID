@@ -1,7 +1,5 @@
 # Contributing / Release process
 
-## English
-
 ### Release process (step by step)
 Branches: `main` = stable, receives changes only at the end, never during development. `dev` = development, all work commits go here.
 1. Work and commit on `dev`. The version lives in `AlpsHID.xcodeproj/project.pbxproj` (`MARKETING_VERSION`, `CURRENT_PROJECT_VERSION`, `MODULE_VERSION`); `Info.plist` reads it. Current target: `2.1.0`.
@@ -18,7 +16,8 @@ VoodooInput is **not** in the repository: use the official acidanthera one. Down
 
 Note: T4/USB changes can only be marked as tested after someone runs them on T4 hardware (see `CHANGELOG.md`).
 
-## Italiano
+<details>
+<summary>Italiano</summary>
 
 ### Procedura di rilascio (passo per passo)
 Rami: `main` = stabile, riceve modifiche solo alla fine, mai durante lo sviluppo. `dev` = sviluppo, tutti i commit di lavoro vanno qui.
@@ -35,3 +34,5 @@ Rami: `main` = stabile, riceve modifiche solo alla fine, mai durante lo sviluppo
 VoodooInput **non** è nel repository: usa quello ufficiale acidanthera. Scaricalo con il suo `Scripts/bootstrap.sh` dalla root del repo (stesso passo di `.github/workflows/main.yml`); viene creato nella cartella `VoodooInput/`, ignorata da git. `MacKernelSDK` va clonato accanto.
 
 Nota: le modifiche T4/USB si possono considerare testate solo dopo una prova su hardware T4 (vedi `CHANGELOG.md`).
+
+</details>

@@ -1,16 +1,14 @@
 # Changelog
 
-## 2.1.0 (in development / in sviluppo)
+## 2.1.0 (in development)
 
-- Version bump on `dev`; pre-releases are numbered `pre-2.0.1`, `pre-2.0.2`, ... until the official `V2.1.0`. / Aumento versione su `dev`; le pre-release sono numerate `pre-2.0.1`, `pre-2.0.2`, ... fino alla release ufficiale `V2.1.0`.
-- Repository: removed the old `VoodooInput` submodule; builds use the official acidanthera VoodooInput (CI bootstrap). / Repository: rimosso il vecchio submodule `VoodooInput`; le build usano il VoodooInput ufficiale acidanthera (bootstrap della CI).
-- CI: builds only when `AlpsHID/**` or `AlpsHID.xcodeproj/**` change; `dev` pushes publish `pre-2.0.N`, `main` pushes publish `V<version>`. / CI: compila solo se cambiano `AlpsHID/**` o `AlpsHID.xcodeproj/**`; i push su `dev` pubblicano `pre-2.0.N`, quelli su `main` pubblicano `V<versione>`.
+- Version bump on `dev`; pre-releases are numbered `pre-2.0.1`, `pre-2.0.2`, ... until the official `V2.1.0`.
+- Repository: removed the old `VoodooInput` submodule; builds use the official acidanthera VoodooInput (CI bootstrap).
+- CI: builds only when `AlpsHID/**` or `AlpsHID.xcodeproj/**` change; `dev` pushes publish `pre-2.0.N`, `main` pushes publish `V<version>`.
 
-## 2.0.0 (official release / release ufficiale)
+## 2.0.0 (official release)
 
-> Includes the work validated on the Dell as pre-release `pre-2.0.1` (built from `dev`). / Include il lavoro provato sul Dell come pre-release `pre-2.0.1` (da `dev`).
-
-### English
+> Includes the work validated on the Dell as pre-release `pre-2.0.1` (built from `dev`).
 
 **Fixed (tested on Dell Latitude 5280, ALPS U1 `0x120B`, I2C)**
 - Sleep/wake race: a stray U1 mouse report arriving during the sleep transition re-armed `wake_timer` after it had been cancelled, so the post-wake reinit ran while the I2C bus was powering down and failed (`0xe00002d5`, "Wake reinit failed after 3 attempts"). The timer callback and the report handler now ignore/skip scheduling while the device is not awake. Validated with 3 consecutive sleep/wake cycles: 0 reinit failures (previously ~2 of 3 cycles failed).
@@ -40,7 +38,8 @@
 - After wake the log may show `Post-wake I2C IRQ interval degraded (~2575 ms), enabling 100Hz adaptive fallback poll`. The pad works; this only causes extra I2C reads (audit item M-3, polling logic deliberately not changed yet).
 - Not addressed: concurrency restructuring, quiet-time logic, U1 register validation, U1 physical scale, `message()` forwarding, T4 Y mapping, LICENSE file.
 
-### Italiano
+<details>
+<summary>Italiano</summary>
 
 **Corretto (testato su Dell Latitude 5280, ALPS U1 `0x120B`, I2C)**
 - Race sleep/wake: un report mouse U1 "randagio" arrivato durante la fase di sospensione riattivava `wake_timer` dopo che era stato annullato; la reinizializzazione partiva mentre il bus I2C si spegneva e falliva (`0xe00002d5`, "Wake reinit failed after 3 attempts"). Ora timer e gestore dei report non pianificano nulla se il dispositivo non è sveglio. Validato con 3 cicli sleep/wake consecutivi: 0 fallimenti (prima falliva circa 1 ciclo su 2-3).
@@ -68,3 +67,5 @@
 **Limiti noti**
 - Dopo la wake nel log può comparire `Post-wake I2C IRQ interval degraded (~2575 ms), enabling 100Hz adaptive fallback poll`. Il trackpad funziona; causa solo letture I2C extra (punto M-3 dell'audit, logica di polling volutamente non modificata).
 - Non affrontati: ristrutturazione della concorrenza, logica quiet-time, validazione registri U1, scala fisica U1, inoltro di `message()`, mappa Y del T4, file LICENSE.
+
+</details>

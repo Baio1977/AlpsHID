@@ -204,7 +204,7 @@ Work done on top of the 2.0.0 release (details in [`CHANGELOG.md`](CHANGELOG.md)
 
 <br>
 
-Work on `dev` -> CI refreshes the pre-release `pre-2.0.N` -> test on hardware -> merge `dev` into `main` only at the end -> stable release `V<version>` published by the CI from `main`. Full step-by-step guide (English/Italiano): [`CONTRIBUTING.md`](CONTRIBUTING.md). Release notes: [`CHANGELOG.md`](CHANGELOG.md).
+Work on `dev` -> CI refreshes the pre-release `pre-2.0.N` -> test on hardware -> merge `dev` into `main` only at the end -> stable release `V<version>` published by the CI from `main`. Full step-by-step guide (Italian version in a collapsible section): [`CONTRIBUTING.md`](CONTRIBUTING.md). Release notes: [`CHANGELOG.md`](CHANGELOG.md).
 
 </details>
 
