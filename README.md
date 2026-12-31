@@ -21,6 +21,7 @@ Modernized macOS HID satellite kernel extension built on **VoodooInput** (and **
 | Version | Status |
 |---|---|
 | `2.0.0` | Stable release (`main`) |
+| `2.1.0` | In development (`dev`, pre-releases `pre-2.0.N`) |
 
 > **Technical Deep Dive:** See [`Docs/AlpsHID_Code_Modernization_Guide.md`](Docs/AlpsHID_Code_Modernization_Guide.md) for the full architectural and code-level breakdown.
 
@@ -31,13 +32,13 @@ Modernized macOS HID satellite kernel extension built on **VoodooInput** (and **
 
 <br>
 
-**v2.0.1 (stability, validated on Dell Latitude 5280):**
+**v2.0.0 - stability (validated on Dell Latitude 5280):**
 - Fixed the sleep/wake race that made the post-wake reinit fail (`0xe00002d5`); 0 failures in the test cycles, including lid close/open after 5 minutes.
 - Teardown hardening: timers no longer act on a removed HID interface.
 - Better diagnostics: start banner with build date, `Wake reinit ok in N ms`, `-alpshidverbose` boot-arg and `DebugStats` in the I/O Registry.
 - T4/USB fixes are included but **not tested** on hardware. Full list: [`CHANGELOG.md`](CHANGELOG.md).
 
-**v2.0.0:**
+**v2.0.0 - modernization:**
 
 Since taking over this fork (**Baio1977/AlpsHID**), the driver has been modernized from the ground up following **Acidanthera** (`Lilu`, `VoodooPS2`, `VoodooInput`) kernel conventions:
 
@@ -186,7 +187,7 @@ This is audit item M-3 and lives in the polling logic, which was deliberately le
 
 <br>
 
-Work on `dev` -> CI refreshes the pre-release `pre-X.Y.Z` -> test on hardware -> merge `dev` into `main` only at the end -> stable release `vX.Y.Z` from `main` (*Set as latest*). Full step-by-step guide (English/Italiano): [`CONTRIBUTING.md`](CONTRIBUTING.md). Release notes: [`CHANGELOG.md`](CHANGELOG.md).
+Work on `dev` -> CI refreshes the pre-release `pre-2.0.N` -> test on hardware -> merge `dev` into `main` only at the end -> stable release `V<version>` published by the CI from `main`. Full step-by-step guide (English/Italiano): [`CONTRIBUTING.md`](CONTRIBUTING.md). Release notes: [`CHANGELOG.md`](CHANGELOG.md).
 
 </details>
 

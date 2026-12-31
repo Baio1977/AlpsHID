@@ -1,3 +1,7 @@
+# CI: builds only when app files change (AlpsHID/**, AlpsHID.xcodeproj/**).
+#  - push to dev  -> pre-release pre-2.0.N (zips attached)
+#  - push to main -> official release V<version> (zips attached)
+#  - pull request -> build + analyze only
 name: CI
 
 on:
@@ -56,6 +60,7 @@ jobs:
           path: build/*/*/*.zip
           overwrite: true
 
+      # N = number of existing pre-2.0.* releases + 1; tags are never reused
       - name: Update pre-release (dev only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         env:
@@ -68,6 +73,7 @@ jobs:
             --title "${TAG} (dev, app ${VERSION})" \
             --notes "Automatic pre-release built from dev at ${GITHUB_SHA} (app version ${VERSION}). Not for production: test on hardware first."
 
+      # Release tag comes from the app version in the Xcode project (e.g. 2.1.0 -> V2.1.0)
       - name: Publish official release (main only)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         env:

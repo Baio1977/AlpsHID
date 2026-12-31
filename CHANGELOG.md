@@ -1,8 +1,14 @@
 # Changelog
 
-## 2.0.1
+## 2.1.0 (in development / in sviluppo)
 
-> Tested on the Dell as pre-release `pre-2.0.1` (built from `dev`). / Provata sul Dell come pre-release `pre-2.0.1` (da `dev`).
+- Version bump on `dev`; pre-releases are numbered `pre-2.0.1`, `pre-2.0.2`, ... until the official `V2.1.0`. / Aumento versione su `dev`; le pre-release sono numerate `pre-2.0.1`, `pre-2.0.2`, ... fino alla release ufficiale `V2.1.0`.
+- Repository: removed the old `VoodooInput` submodule; builds use the official acidanthera VoodooInput (CI bootstrap). / Repository: rimosso il vecchio submodule `VoodooInput`; le build usano il VoodooInput ufficiale acidanthera (bootstrap della CI).
+- CI: builds only when `AlpsHID/**` or `AlpsHID.xcodeproj/**` change; `dev` pushes publish `pre-2.0.N`, `main` pushes publish `V<version>`. / CI: compila solo se cambiano `AlpsHID/**` o `AlpsHID.xcodeproj/**`; i push su `dev` pubblicano `pre-2.0.N`, quelli su `main` pubblicano `V<versione>`.
+
+## 2.0.0 (official release / release ufficiale)
+
+> Includes the work validated on the Dell as pre-release `pre-2.0.1` (built from `dev`). / Include il lavoro provato sul Dell come pre-release `pre-2.0.1` (da `dev`).
 
 ### English
 
