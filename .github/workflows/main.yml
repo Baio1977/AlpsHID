@@ -67,11 +67,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
-          TAG="pre-${VERSION}"
-          gh release delete "$TAG" --cleanup-tag --yes || true
+          N=$(gh release list --limit 200 --json tagName --jq '[.[].tagName | select(test("^pre-2\\.0\\.[0-9]+$"))] | length')
+          TAG="pre-2.0.$((N + 1))"
           gh release create "$TAG" build/*/*/*.zip --target "$GITHUB_SHA" --prerelease \
-            --title "pre-${VERSION} (dev)" \
-            --notes "Automatic pre-release built from dev at ${GITHUB_SHA}. Not for production: test on hardware first."
+            --title "${TAG} (dev, app ${VERSION})" \
+            --notes "Automatic pre-release built from dev at ${GITHUB_SHA} (app version ${VERSION}). Not for production: test on hardware first."
 
       - name: Upload to Release
         if: github.event_name == 'release'
