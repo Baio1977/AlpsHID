@@ -6,15 +6,10 @@ on:
     paths:
       - 'AlpsHID/**'
       - 'AlpsHID.xcodeproj/**'
-      - '.github/workflows/**'
   pull_request:
     paths:
       - 'AlpsHID/**'
       - 'AlpsHID.xcodeproj/**'
-      - '.github/workflows/**'
-  workflow_dispatch:
-  release:
-    types: [published, prereleased]
 
 permissions:
   contents: read
@@ -73,16 +68,19 @@ jobs:
             --title "${TAG} (dev, app ${VERSION})" \
             --notes "Automatic pre-release built from dev at ${GITHUB_SHA} (app version ${VERSION}). Not for production: test on hardware first."
 
-      - name: Upload to Release
-        if: github.event_name == 'release'
-        uses: svenstaro/upload-release-action@2.11.5
-        with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: build/*/*/*.zip
-          tag: ${{ github.ref }}
-          file_glob: true
-          overwrite: true
-          prerelease: ${{ github.event.release.prerelease }}
+      - name: Publish official release (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" build/Release/AlpsHID.kext/Contents/Info.plist)
+          TAG="V${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" build/*/*/*.zip --clobber
+          else
+            gh release create "$TAG" build/*/*/*.zip --target "$GITHUB_SHA" --latest \
+              --title "$TAG" --notes "Official release ${TAG}. See CHANGELOG.md."
+          fi
 
   analyze-clang:
     name: Analyze Clang
