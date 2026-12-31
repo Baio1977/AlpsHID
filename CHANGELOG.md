@@ -1,9 +1,5 @@
 # Changelog
 
-## 2.0.2 (in development / in sviluppo)
-
-- Version bump on `dev`; changes will be listed here. / Aumento versione su `dev`; le modifiche saranno elencate qui.
-
 ## 2.0.1
 
 > Tested on the Dell as pre-release `pre-2.0.1` (built from `dev`). / Provata sul Dell come pre-release `pre-2.0.1` (da `dev`).

@@ -7,8 +7,6 @@ Kernel extension (kext) per macOS che porta le gesture multitouch native (come M
 | Versione | Stato |
 |---|---|
 | `2.0.0` | Release stabile (`main`) |
-| `2.0.1` | Validata su Dell Latitude 5280 (pre-release `pre-2.0.1`) |
-| `2.0.2` | In sviluppo (`dev`, pre-release `pre-2.0.2`) |
 
 > **Testato solo su Dell Latitude 5280** (ALPS U1, PID `0x120B`, I2C). Le modifiche T4/USB non sono testate su hardware.
 

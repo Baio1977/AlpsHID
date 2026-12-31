@@ -21,15 +21,13 @@ Modernized macOS HID satellite kernel extension built on **VoodooInput** (and **
 | Version | Status |
 |---|---|
 | `2.0.0` | Stable release (`main`) |
-| `2.0.1` | Validated on Dell Latitude 5280 (pre-release `pre-2.0.1`) |
-| `2.0.2` | In development (`dev`, pre-release `pre-2.0.2`) |
 
 > **Technical Deep Dive:** See [`Docs/AlpsHID_Code_Modernization_Guide.md`](Docs/AlpsHID_Code_Modernization_Guide.md) for the full architectural and code-level breakdown.
 
 ---
 
 <details>
-<summary><strong>What's New & Fork Modernization (v2.0.0 - v2.0.1)</strong></summary>
+<summary><strong>What's New & Fork Modernization (v2.0.0)</strong></summary>
 
 <br>
 
